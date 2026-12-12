@@ -5,12 +5,15 @@ import com.mojang.logging.LogUtils;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
+import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
+import dev.architectury.utils.Env;
 import io.github.qingchenw.commblock.block.CommunicationBlock;
 import io.github.qingchenw.commblock.blockentity.CommunicationBlockEntity;
 import io.github.qingchenw.commblock.device.DeviceManager;
 import io.github.qingchenw.commblock.network.C2SSetCommBlockPacket;
+import io.github.qingchenw.commblock.network.S2CDeviceListPacket;
 import io.github.qingchenw.commblock.server.CommBlockServerMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.GsonHelper;
@@ -42,7 +45,7 @@ public final class CommBlockMod {
             BLOCK_ENTITIES.register("communication_block", () -> BlockEntityType.Builder.of(CommunicationBlockEntity::new, COMMUNICATION_BLOCK.get()).build(null));
 
     static {
-        registerBlockItem(COMMUNICATION_BLOCK, new Item.Properties().arch$tab(CreativeModeTabs.OP_BLOCKS));
+        registerBlockItem(COMMUNICATION_BLOCK, new Item.Properties());
     }
 
     public static RegistrySupplier<Item> registerBlockItem(RegistrySupplier<? extends Block> block, Supplier<? extends BlockItem> item) {
@@ -60,7 +63,16 @@ public final class CommBlockMod {
         ITEMS.register();
         BLOCK_ENTITIES.register();
 
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, C2SSetCommBlockPacket.ID, C2SSetCommBlockPacket::receivePacket);
+        CreativeTabRegistry.modify(CreativeTabRegistry.defer(CreativeModeTabs.OP_BLOCKS), (flags, output, canUseGameMasterBlocks) -> {
+            if (canUseGameMasterBlocks) {
+                output.accept(COMMUNICATION_BLOCK.get());
+            }
+        });
+
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, C2SSetCommBlockPacket.TYPE, C2SSetCommBlockPacket.STREAM_CODEC, C2SSetCommBlockPacket::receivePacket);
+        if (Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(S2CDeviceListPacket.TYPE, S2CDeviceListPacket.STREAM_CODEC);
+        }
 
         DeviceManager.get().loadFromJson(loadConfig());
     }

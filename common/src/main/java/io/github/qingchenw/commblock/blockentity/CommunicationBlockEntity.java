@@ -3,6 +3,7 @@ package io.github.qingchenw.commblock.blockentity;
 import io.github.qingchenw.commblock.device.Device;
 import io.github.qingchenw.commblock.device.DeviceManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -46,7 +47,7 @@ public class CommunicationBlockEntity extends BlockEntity implements Nameable, D
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (!this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide) {
             DeviceManager.get().removeListener(this);
             DeviceManager.get().getDevice(this.device)
                     .ifPresent(device -> device.removeListener(this));
@@ -148,9 +149,9 @@ public class CommunicationBlockEntity extends BlockEntity implements Nameable, D
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        tag.putString("CustomName", Component.Serializer.toJson(this.name));
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putString("CustomName", Component.Serializer.toJson(this.name, registries));
         tag.putString("Device", this.device);
         tag.putByteArray("Data", this.data);
         tag.putInt("SuccessCount", this.successCount);
@@ -158,16 +159,16 @@ public class CommunicationBlockEntity extends BlockEntity implements Nameable, D
             tag.putLong("LastExecution", this.lastExecution);
         }
         if (this.lastOutput != null) {
-            tag.putString("LastOutput", Component.Serializer.toJson(this.lastOutput));
+            tag.putString("LastOutput", Component.Serializer.toJson(this.lastOutput, registries));
         }
         tag.putBoolean("powered", this.powered);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("CustomName", 8)) {
-            this.setName(Component.Serializer.fromJson(tag.getString("CustomName")));
+            this.setName(parseCustomNameSafe(tag.getString("CustomName"), registries));
         }
         this.device = tag.getString("Device");
         this.data = tag.getByteArray("Data");
@@ -178,7 +179,7 @@ public class CommunicationBlockEntity extends BlockEntity implements Nameable, D
             this.lastExecution = -1L;
         }
         if (tag.contains("LastOutput", 8)) {
-            this.lastOutput = Component.Serializer.fromJson(tag.getString("LastOutput"));
+            this.lastOutput = parseCustomNameSafe(tag.getString("LastOutput"), registries);
         } else {
             this.lastOutput = null;
         }

@@ -4,6 +4,7 @@ import com.fazecast.jSerialComm.SerialPort;
 import com.fazecast.jSerialComm.SerialPortEvent;
 import com.fazecast.jSerialComm.SerialPortMessageListener;
 import com.google.gson.JsonObject;
+import io.github.qingchenw.commblock.CommBlockMod;
 
 import java.util.Arrays;
 
@@ -161,8 +162,13 @@ public class SerialDevice extends Device {
     }
 
     public static String[] getAvailablePorts() {
-        return Arrays.stream(SerialPort.getCommPorts())
-                .map(SerialPort::getSystemPortName)
-                .toArray(String[]::new);
+        try {
+            return Arrays.stream(SerialPort.getCommPorts())
+                    .map(SerialPort::getSystemPortName)
+                    .toArray(String[]::new);
+        } catch (Throwable t) {
+            CommBlockMod.LOGGER.error("Failed to enumerate serial ports", t);
+            return new String[0];
+        }
     }
 }

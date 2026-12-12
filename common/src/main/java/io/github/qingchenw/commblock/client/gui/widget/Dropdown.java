@@ -112,9 +112,9 @@ public class Dropdown<T> extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.expanded && this.options.size() > MAX_VISIBLE_OPTIONS) {
-            this.scrollOffset = Mth.clamp(this.scrollOffset - (int)delta,
+            this.scrollOffset = Mth.clamp(this.scrollOffset - (int) scrollY,
                     0,
                     Math.max(0, this.options.size() - MAX_VISIBLE_OPTIONS));
             return true;

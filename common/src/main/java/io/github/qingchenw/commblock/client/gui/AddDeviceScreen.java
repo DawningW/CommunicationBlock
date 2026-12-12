@@ -145,7 +145,7 @@ public class AddDeviceScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         Component title = Component.translatable(this.editDevice != null ?
                 "gui.commblock.edit_device" : "gui.commblock.add_device");
         guiGraphics.drawCenteredString(this.font, title, this.width / 2, 20, 0xFFFFFF);
@@ -155,7 +155,7 @@ public class AddDeviceScreen extends Screen {
         guiGraphics.drawString(this.font, Component.translatable("gui.commblock.device_name"),
                 x, y, 0xFFFFFF);
 
-        if (this.deviceTypes.get(this.selectedTab).equals(SerialDevice.TYPE)) {
+        if (this.deviceTypes.get(this.selectedTab).equals(SerialDevice.TYPE) && this.baudRateEdit != null) {
             y = this.baudRateEdit.getY() + 4;
             guiGraphics.drawString(this.font, Component.translatable("gui.commblock.baud_rate"),
                     x, y, 0xFFFFFF);
@@ -181,8 +181,6 @@ public class AddDeviceScreen extends Screen {
                     x, y, 0xFFFFFF);
             this.delimiterEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void selectTab(TabButton selected) {

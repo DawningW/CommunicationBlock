@@ -27,7 +27,7 @@ public class DeviceManagerScreen extends Screen implements DeviceManager.DeviceM
 
     @Override
     protected void init() {
-        this.deviceList = new DeviceList(this.minecraft, this.width, this.height, 32, this.height - 64, 20);
+        this.deviceList = new DeviceList(this.minecraft, this.width, this.height - 96, 32, 20);
         this.addRenderableWidget(this.deviceList);
 
         this.discoverButton = Button.builder(Component.translatable("gui.commblock.refresh"), button -> {
@@ -73,10 +73,9 @@ public class DeviceManagerScreen extends Screen implements DeviceManager.DeviceM
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, Component.translatable("gui.commblock.device_manager"),
                 this.width / 2, 20, 0xFFFFFF);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -122,9 +121,8 @@ public class DeviceManagerScreen extends Screen implements DeviceManager.DeviceM
 
     @Environment(EnvType.CLIENT)
     private class DeviceList extends ObjectSelectionList<DeviceEntry> {
-        public DeviceList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
-            super(minecraft, width, height, y0, y1, itemHeight);
-            this.setRenderBackground(false);
+        public DeviceList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
+            super(minecraft, width, height, y, itemHeight);
         }
 
         @Override

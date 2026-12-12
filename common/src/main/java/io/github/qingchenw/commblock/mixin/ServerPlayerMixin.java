@@ -21,6 +21,6 @@ public abstract class ServerPlayerMixin implements PlayerExtension {
                 ClientboundBlockEntityDataPacket.create(communicationBlockEntity, BlockEntity::saveWithoutMetadata));
         List<Pair<String, Boolean>> devices = DeviceManager.get().getAllDevices().stream().map(device ->
                 Pair.of(device.getName(), device.isConnected())).toList();
-        NetworkManager.sendToPlayer((ServerPlayer) (Object) this, S2CDeviceListPacket.ID, S2CDeviceListPacket.createPacket(devices));
+        NetworkManager.sendToPlayer((ServerPlayer) (Object) this, new S2CDeviceListPacket(devices));
     }
 }

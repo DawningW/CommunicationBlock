@@ -14,7 +14,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.tuple.Pair;
@@ -61,7 +60,6 @@ public class CommunicationBlockEditScreen extends Screen {
 
     @Override
     public void tick() {
-        this.dataEdit.tick();
         if (this.communicationBlock.isRemoved()) {
             this.onClose();
         }
@@ -69,13 +67,10 @@ public class CommunicationBlockEditScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         guiGraphics.drawCenteredString(this.font, Component.translatable("communication.setData"),
                 this.width / 2, 20, 0xFFFFFF);
-        guiGraphics.drawString(this.font, Component.translatable("communication.device"),
-                this.width / 2 - 150, 40, 10526880);
-        this.deviceList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawString(this.font, Component.translatable("communication.data"),
                 this.width / 2 - 150, 80, 10526880);
         this.dataEdit.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -86,8 +81,9 @@ public class CommunicationBlockEditScreen extends Screen {
                     this.width / 2 - 150, i + 4, 10526880);
             this.logEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, Component.translatable("communication.device"),
+                this.width / 2 - 150, 40, 10526880);
+        this.deviceList.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -124,11 +120,10 @@ public class CommunicationBlockEditScreen extends Screen {
     }
 
     private void onDone() {
-        FriendlyByteBuf buf = C2SSetCommBlockPacket.createPacket(
+        NetworkManager.sendToServer(new C2SSetCommBlockPacket(
                 this.communicationBlock.getBlockPos(),
                 this.deviceList.getSelectedOption().orElse(Pair.of("", false)).getLeft(),
-                this.dataEdit.getValue().getBytes());
-        NetworkManager.sendToServer(C2SSetCommBlockPacket.ID, buf);
+                this.dataEdit.getValue().getBytes()));
         this.minecraft.setScreen(null);
     }
 

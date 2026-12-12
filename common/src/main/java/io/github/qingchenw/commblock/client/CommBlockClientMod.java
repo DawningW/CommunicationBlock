@@ -24,7 +24,7 @@ public class CommBlockClientMod {
     public static void clientInit() {
         KeyMappingRegistry.register(DEVICE_MANAGER_KEY);
 
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, S2CDeviceListPacket.ID, S2CDeviceListPacket::receivePacket);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, S2CDeviceListPacket.TYPE, S2CDeviceListPacket.STREAM_CODEC, S2CDeviceListPacket::receivePacket);
 
         ClientTickEvent.CLIENT_POST.register(mc -> {
             while (DEVICE_MANAGER_KEY.consumeClick()) {

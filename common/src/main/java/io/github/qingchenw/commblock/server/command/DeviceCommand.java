@@ -3,9 +3,10 @@ package io.github.qingchenw.commblock.server.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.qingchenw.commblock.device.Device;
 import io.github.qingchenw.commblock.device.DeviceManager;
-import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -132,6 +133,10 @@ public class DeviceCommand {
         );
     }
 
+    private static CommandSyntaxException error(String message) {
+        return new SimpleCommandExceptionType(Component.literal(message)).create();
+    }
+
     static private int showList(CommandSourceStack source) {
         List<Device> deviceList = DeviceManager.get().getAllDevices();
         if (!deviceList.isEmpty()) {
@@ -143,76 +148,78 @@ public class DeviceCommand {
         return deviceList.size();
     }
 
-    static private int addDevice(CommandSourceStack source, String type, String name) {
+    static private int addDevice(CommandSourceStack source, String type, String name) throws CommandSyntaxException {
         try {
             Device device = DeviceManager.get().createDevice(type, name);
             if (device == null) {
-                throw new CommandRuntimeException(Component.literal("设备添加失败"));
+                throw error("设备添加失败");
             }
             if (!DeviceManager.get().addDevice(device)) {
-                throw new CommandRuntimeException(Component.literal("设备已存在"));
+                throw error("设备已存在");
             }
             source.sendSuccess(() -> Component.literal("设备添加成功"), true);
+        } catch (CommandSyntaxException e) {
+            throw e;
         } catch (Exception e) {
-            throw new CommandRuntimeException(Component.literal(e.getMessage()));
+            throw error(e.getMessage() != null ? e.getMessage() : e.toString());
         }
         return Command.SINGLE_SUCCESS;
     }
 
-    static private int removeDevice(CommandSourceStack source, String name) {
+    static private int removeDevice(CommandSourceStack source, String name) throws CommandSyntaxException {
         Optional<Device> device = DeviceManager.get().getDevice(name);
         if (device.isEmpty()) {
-            throw new CommandRuntimeException(Component.literal("设备不存在"));
+            throw error("设备不存在");
         }
         device.get().disconnect();
         if (!DeviceManager.get().removeDevice(name)) {
-            throw new CommandRuntimeException(Component.literal("设备移除失败"));
+            throw error("设备移除失败");
         }
         source.sendSuccess(() -> Component.literal("设备移除成功"), true);
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int connectDevice(CommandSourceStack source, String name) {
+    private static int connectDevice(CommandSourceStack source, String name) throws CommandSyntaxException {
         Optional<Device> device = DeviceManager.get().getDevice(name);
         if (device.isEmpty()) {
-            throw new CommandRuntimeException(Component.literal("设备不存在"));
+            throw error("设备不存在");
         }
         if (device.get().isConnected()) {
-            throw new CommandRuntimeException(Component.literal("设备已连接"));
+            throw error("设备已连接");
         }
         if (!device.get().connect()) {
-            throw new CommandRuntimeException(Component.literal("设备连接失败"));
+            throw error("设备连接失败");
         }
         source.sendSuccess(() -> Component.literal("设备连接成功"), true);
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int disconnectDevice(CommandSourceStack source, String name) {
+    private static int disconnectDevice(CommandSourceStack source, String name) throws CommandSyntaxException {
         Optional<Device> device = DeviceManager.get().getDevice(name);
         if (device.isEmpty()) {
-            throw new CommandRuntimeException(Component.literal("设备不存在"));
+            throw error("设备不存在");
         }
         if (!device.get().isConnected()) {
-            throw new CommandRuntimeException(Component.literal("设备未连接"));
+            throw error("设备未连接");
         }
         device.get().disconnect();
         source.sendSuccess(() -> Component.literal("设备成功断开连接"), true);
         return Command.SINGLE_SUCCESS;
     }
 
-    static private int getDeviceAttr(CommandSourceStack source, String name) {
+    static private int getDeviceAttr(CommandSourceStack source, String name) throws CommandSyntaxException {
         Optional<Device> device = DeviceManager.get().getDevice(name);
         if (device.isEmpty()) {
-            throw new CommandRuntimeException(Component.literal("设备不存在"));
+            throw error("设备不存在");
         }
         source.sendSuccess(() -> Component.literal(device.get().toJson().toString()), false);
         return Command.SINGLE_SUCCESS;
     }
 
-    static private int setDeviceAttr(CommandSourceStack source, String name, String attr) {
+    static private int setDeviceAttr(CommandSourceStack source, String name, String attr) throws CommandSyntaxException {
         Optional<Device> device = DeviceManager.get().getDevice(name);
         if (device.isEmpty()) {
-            throw new CommandRuntimeException(Component.literal("设备不存在"));
+            throw error("设备不存在");
         }
         boolean connected = device.get().isConnected();
         device.get().fromJson(GsonHelper.parse(attr));
@@ -224,17 +231,17 @@ public class DeviceCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    static private int sendData(CommandSourceStack source, String name, String data) {
+    static private int sendData(CommandSourceStack source, String name, String data) throws CommandSyntaxException {
         Optional<Device> device = DeviceManager.get().getDevice(name);
         if (device.isEmpty()) {
-            throw new CommandRuntimeException(Component.literal("设备不存在"));
+            throw error("设备不存在");
         }
         if (!device.get().isConnected()) {
-            throw new CommandRuntimeException(Component.literal("设备未连接"));
+            throw error("设备未连接");
         }
         int ret = device.get().send(data.getBytes());
         if (ret < 0) {
-            throw new CommandRuntimeException(Component.literal("发送失败"));
+            throw error("发送失败");
         }
         source.sendSuccess(() -> Component.literal("发送成功"), true);
         return ret;
